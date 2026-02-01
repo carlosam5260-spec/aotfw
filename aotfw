@@ -1,0 +1,186 @@
+local _G = getgenv and getgenv() or _G
+
+local _0x1,_0x2,_0x3,_0x4 =
+    game:GetService("Players"),
+    game:GetService("RunService"),
+    game:GetService("UserInputService"),
+    game:GetService("Players").LocalPlayer
+
+-- Feature flags
+local _0x5 = {
+    _0xa = false, -- Infinite Gas
+    _0xb = false, -- Infinite Player Stamina
+    _0xc = false, -- Infinite Horse Stamina
+    _0xd = true,  -- Script enabled
+    _0xe = false, -- Infinite Blades
+    _0xf = false  -- Fast Run (NEW)
+}
+
+-- Fast Run settings
+local NORMAL_SPEED = 32
+local FAST_SPEED = 200
+
+-- Infinite Gas
+local function _0x6(_0xe)
+    local _0xf = _0x4.Character
+    if _0xf and _0xf:FindFirstChild("Humanoid") and _0xf.Humanoid:FindFirstChild("Gear") then
+        local _0x10 = _0xf.Humanoid.Gear
+        if _0x10:FindFirstChild("Gas") then
+            if (_0xe or _0x5._0xa) and _0x10.Gas.Value < 2000 then
+                _0x10.Gas.Value = 2000
+            end
+        end
+    end
+end
+
+-- Unlock All Skills
+local function _0x11()
+    local _0xf = _0x4.Character
+    if _0xf then
+        local _0x12 = _0xf:FindFirstChild("Humanoid")
+        if _0x12 then
+            local _0x10 = _0x12:FindFirstChild("Gear")
+            if _0x10 and _0x10:FindFirstChild("Skills") then
+                for _,_0x13 in pairs(_0x10.Skills:GetChildren()) do
+                    _0x13.Value = true
+                end
+            end
+        end
+    end
+end
+
+-- Infinite Player Stamina
+local function _0x17()
+    local _0xf = _0x4.Character
+    if _0xf then
+        local _0x12 = _0xf:FindFirstChild("Humanoid")
+        if _0x12 then
+            local _0x18 = _0x12:FindFirstChild("Stamina")
+            if _0x18 and _0x18.Value < 2400 then
+                _0x18.Value = 2400
+            end
+        end
+    end
+end
+
+-- Infinite Horse Stamina
+local function _0x19()
+    local _0x1a = workspace:FindFirstChild("OnGameHorses")
+    if not _0x1a then return end
+
+    for _,_0x1b in pairs(_0x1a:GetChildren()) do
+        local _0x12 = _0x1b:FindFirstChild("Humanoid")
+        if _0x12 and _0x12.Health > 0 then
+            local _0x18 = _0x12.Parent:FindFirstChild("Configuration")
+            if _0x18 and _0x18:FindFirstChild("Stamina") and _0x18.Stamina.Value < 4000 then
+                _0x18.Stamina.Value = 4000
+            end
+        end
+    end
+end
+
+-- Infinite Blades
+local function _0x30()
+    local _0xf = _0x4.Character
+    if _0xf then
+        local _0x12 = _0xf:FindFirstChild("Humanoid")
+        if _0x12 then
+            local _0x10 = _0x12:FindFirstChild("Gear")
+            if _0x10 and _0x10:FindFirstChild("Blades") and _0x10.Blades.Value < 999 then
+                _0x10.Blades.Value = 999
+            end
+        end
+    end
+end
+
+-- Fast Run handler
+local function _0x31()
+    local char = _0x4.Character
+    if not char then return end
+    local hum = char:FindFirstChild("Humanoid")
+    if not hum then return end
+
+    if _0x5._0xf then
+        hum.WalkSpeed = FAST_SPEED
+    else
+        hum.WalkSpeed = NORMAL_SPEED
+    end
+end
+
+-- Main loop
+local function _0x1f()
+    if not _0x5._0xd then return end
+    if _0x5._0xa then _0x6() end
+    if _0x5._0xb then _0x17() end
+    if _0x5._0xc then _0x19() end
+    if _0x5._0xe then _0x30() end
+    _0x31()
+end
+
+local _0x20 = _0x2.Heartbeat:Connect(_0x1f)
+
+-- H key toggle for Fast Run
+_0x3.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.H then
+        _0x5._0xf = not _0x5._0xf
+    end
+end)
+
+-- Load Rayfield UI
+local ok, Rayfield = pcall(function()
+    return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+end)
+if not ok then return end
+
+local Window = Rayfield:CreateWindow({
+    Name = "Essential Script",
+    LoadingTitle = "Loading...",
+    LoadingSubtitle = "Please wait"
+})
+
+local Tab = Window:CreateTab("Main Features",4483362458)
+
+Tab:CreateToggle({
+    Name="Fast Run (H)",
+    CurrentValue=_0x5._0xf,
+    Callback=function(v) _0x5._0xf=v end
+})
+
+Tab:CreateToggle({
+    Name="Infinite Gas",
+    CurrentValue=_0x5._0xa,
+    Callback=function(v) _0x5._0xa=v end
+})
+
+Tab:CreateToggle({
+    Name="Infinite Player Stamina",
+    CurrentValue=_0x5._0xb,
+    Callback=function(v) _0x5._0xb=v end
+})
+
+Tab:CreateToggle({
+    Name="Infinite Horse Stamina",
+    CurrentValue=_0x5._0xc,
+    Callback=function(v) _0x5._0xc=v end
+})
+
+Tab:CreateToggle({
+    Name="Infinite Blades",
+    CurrentValue=_0x5._0xe,
+    Callback=function(v) _0x5._0xe=v end
+})
+
+Tab:CreateKeybind({
+    Name="Unlock All Skills",
+    CurrentKeybind="U",
+    Callback=function() _0x11() end
+})
+
+Tab:CreateKeybind({
+    Name="Manual Gas Refill",
+    CurrentKeybind="Y",
+    Callback=function() _0x6(true) end
+})
+
+print("[Script] Loaded with Fast Run (H)")
